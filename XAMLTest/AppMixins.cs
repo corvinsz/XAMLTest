@@ -9,7 +9,7 @@ namespace XamlTest;
 public static class AppMixins
 {
     public static async Task InitializeWithDefaults(
-        this IApp app, 
+        this IApp app,
         params string[] assemblies)
     {
         await InitializeWithResources(app, "", assemblies);
@@ -29,13 +29,14 @@ xmlns:x=""http://schemas.microsoft.com/winfx/2006/xaml"">
     }
 
     public static async Task<IWindow> CreateWindowWithContent(
-        this IApp app, 
+        this IApp app,
         string xamlContent,
         Size? windowSize = null,
         string title = "Test Window",
         string background = "White",
         WindowStartupLocation startupLocation = WindowStartupLocation.CenterScreen,
         string windowAttributes = "",
+        CultureInfo? uiCulture = null,
         params string[] additionalXmlNamespaces)
     {
         if (app is null)
@@ -63,7 +64,7 @@ WindowStartupLocation=""{startupLocation}""
 {xamlContent}
 </Window>";
 
-        return await app.CreateWindow(xaml);
+        return await app.CreateWindow(xaml, uiCulture);
     }
 
     public static async Task<IWindow> CreateWindowWithUserControl<TUserControl>(

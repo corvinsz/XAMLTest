@@ -87,4 +87,34 @@ public class GetResourceTests
         Assert.AreEqual(Colors.Red, resource.GetAs<Color>());
         Assert.AreEqual(typeof(Color).AssemblyQualifiedName, resource.ValueType);
     }
+
+    [TestMethod]
+    public static async Task PassingUICulture_SetsUICultureOfRunningThread()
+    {
+        App = await XamlTest.App.StartRemote();
+
+        var expectedUICulture = new CultureInfo("de-DE");
+
+        await App.InitializeWithResources(@"
+<Color x:Key=""TestColor"">Red</Color>
+<SolidColorBrush x:Key=""TestBrush"" Color=""#FF0000"" />",
+            Assembly.GetExecutingAssembly().Location);
+
+        Window = await App.CreateWindowWithContent(@"<Grid x:Name=""MyGrid"">
+  <Grid.Resources>
+    <Color x:Key=""GridColorResource"">Red</Color>
+  </Grid.Resources>
+</Grid>", uiCulture: expectedUICulture);
+
+        var window = Window.As<Window>();
+
+        CultureInfo? uiCulture = null;
+
+        window.GetDispatcher().Invoke(() =>
+        {
+            uiCulture = Thread.CurrentThread.CurrentUICulture;
+        });
+
+        Assert.AreEqual(expectedUICulture, uiCulture);
+    }
 }

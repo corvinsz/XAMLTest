@@ -8,7 +8,7 @@ internal sealed class App : IApp
     public App(
         Process process,
         Protocol.ProtocolClient client,
-        AppOptions appOptions, 
+        AppOptions appOptions,
         SemaphoreSlim singletonProcessLock)
     {
         Process = process ?? throw new ArgumentNullException(nameof(process));
@@ -195,13 +195,19 @@ internal sealed class App : IApp
         }
     }
 
-    public async Task<IWindow> CreateWindow(string windowXaml)
+    public async Task<IWindow> CreateWindow(string windowXaml, CultureInfo? uiCulture = null)
     {
         WindowConfiguration request = new()
         {
             Xaml = windowXaml,
             FitToScreen = true
         };
+
+        if (uiCulture is not null)
+        {
+            Thread.CurrentThread.CurrentUICulture = uiCulture;
+        }
+
         LogMessage?.Invoke($"{nameof(IApp)}.{nameof(CreateWindow)}(...)");
         if (await Client.CreateWindowAsync(request) is { } reply)
         {

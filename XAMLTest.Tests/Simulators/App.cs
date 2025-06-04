@@ -2,7 +2,7 @@
 
 public class App : IApp
 {
-    public Task<IWindow> CreateWindow(string xaml)
+    public Task<IWindow> CreateWindow(string xaml, CultureInfo? uiCulture = null)
     {
         throw new NotImplementedException();
     }
